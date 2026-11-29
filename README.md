@@ -308,11 +308,11 @@ means a human at Aedelgard read it. It is not a sandbox.
 - Every format named here carries its own version number. A change that breaks readers gets a
   new number; old numbers stay readable for at least one year.
 - **Changes are made here first,** in public, before any body ships them.
-- **Open code:** section 4 (packages and signatures) is implemented in the open engine,
-  [avasol/galadriel-public](https://github.com/avasol/galadriel-public), tag
-  `reference-2026-10-08` (`harness/ext_signing.py`, `harness/extensions.py`). Sections 1, 2, 3 and 5
-  are implemented in the Aedelgard body, whose code is not public. This document, not any
-  code, is the source of truth. A body that disagrees with it has a bug.
+- **Open code:** the full Aedelgard Core runtime — including every section of this
+  specification (memory format, AEDMIND2 sealing, extension packages & signatures, and
+  media references) — is open-source under the MIT License at
+  [avasol/aedelgard-core](https://github.com/avasol/aedelgard-core). This document, not any
+  code, remains the source of truth. A body that disagrees with it has a bug.
 
 ## License
 

@@ -1,0 +1,6 @@
+# Line endings. Git stores every text file with LF, whatever OS commits it, and
+# checks it out with LF on every OS (a Windows editor's CRLF is folded back on
+# `git add`). Without this, a file committed from Windows carries CRLF to Linux,
+# where shell scripts die on `$'\r'`, patches stop applying and diffs show every
+# line changed.
+* text=auto eol=lf

@@ -149,10 +149,42 @@ then, num_chunks times:
 - **Associated data for chunk i:** `"AEDMIND2" || salt || chunk_size || num_chunks || uint32_be(i)`.
   Reordering, dropping, duplicating or splicing chunks from another seal fails authentication.
 - The key is derived from the user's own key. A server that stores the envelope holds
-  ciphertext only and cannot open it.
+  ciphertext only, and can open it only if it ever held that key (see 2.1).
 - **AEDMIND1** (legacy, read-only): `"AEDMIND1" || salt(16) || nonce(12) || AES-256-GCM(whole
   archive)`, info `"aedelgard-mind-vault-v1"`. Readers SHOULD still open it; writers MUST NOT
   produce it.
+
+### 2.1 Who can open the envelope
+
+The envelope is exactly as private as the key it is sealed under. Anyone who holds the key,
+or ever held it, can open every envelope sealed under it.
+
+- **A key the service issued** (`aedk_…`, `grk_…`). The service generated it, returned it
+  once, and receives it at every sign-in. It stores only a hash, but it *saw* the key, so
+  an envelope sealed under it is encrypted against everyone except whoever runs the service.
+- **A key made on the device** (`aedkp_…`, 256 random bits). It never leaves the user's
+  machines. Where a service needs a credential, it is given only a token derived from the
+  key, and that token opens nothing:
+
+  ```
+  token = "aedt_" || hex( HKDF-SHA256(ikm = the key as UTF-8,
+                                      salt = "aedelgard-auth-salt-v1",
+                                      info = "aedelgard-broker-auth-v1", length = 32) )
+  ```
+
+  The envelope key uses a fresh random salt and a different info string, so the token and
+  the envelope key are unrelated values. A service that holds only the token cannot open
+  the envelope.
+
+What the user gives up with a device-made key: nobody can recover it. Lose it on every
+machine and no one, including the service, can open the envelopes sealed under it. (A lost
+service-issued key is not recoverable either, because the service keeps only a hash.)
+
+Moving from an issued key to a device-made one: make the new key on the device, register its
+token with the service while the old key still authenticates, then seal the next envelope
+under the new key. Envelopes sealed under the old key stay openable by anyone who held the
+old key until they are deleted; the reference service deletes the older generation when the
+first envelope under the new key arrives.
 
 ---
 
